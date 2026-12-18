@@ -1,9 +1,15 @@
+# Once a sprint (D-236, funground S-490): a pull request is tested when it gets the `sprint-run` label (at the sprint
+# review, before the merge ask; or when an expedited story is done), and again only if its branch changes. A push to
+# main is tested (a newer push cancels an older run); a push to another branch is not. Stories are tested on the
+# maintainer's machine in the meantime (funground S-488's environments, locks/).
+
 name: build
 
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, labeled]    # "labeled": the sprint-run label starts it
   workflow_dispatch:
 
 permissions:
@@ -15,6 +21,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'sprint-run')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
